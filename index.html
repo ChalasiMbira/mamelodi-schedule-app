@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mamelodi TVET College - Student Schedule</title>
+    <meta name="description" content="Free student schedule management app for Mamelodi TVET College">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#00205C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Mamelodi Schedule">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="icons/icon-192x192.png">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'sa-black': '#000000',
+                        'sa-green': '#007A5E',
+                        'sa-yellow': '#FFB612',
+                        'sa-white': '#FFFFFF',
+                        'sa-red': '#EF3340',
+                        'sa-blue': '#00205C',
+                        primary: '#00205C',
+                        secondary: '#757575',
+                        accent: '#FFB612',
+                        background: '#f0f2f5',
+                        card: '#FFFFFF',
+                        darkBlue: '#00205C',
+                        success: '#007A5E',
+                        warning: '#FFB612',
+                        error: '#EF3340',
+                        completed: '#9E9E9E'
+                    },
+                    animation: {
+                        'pulse-border': 'pulse-border 1.5s infinite alternate',
+                        'slide-up': 'slideUp 0.5s ease-out forwards',
+                        'gradient-wave': 'gradientWave 8s ease infinite',
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'spin': 'spin 1s linear infinite',
+                        'shake': 'shake 0.3s ease',
+                        'pulse-icon': 'pulseIcon 1.5s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        'pulse-border': {
+                            'from': { 'border-color': 'var(--tw-colors-primary)' },
+                            'to': { 'border-color': '#A7C7E7' }
+                        },
+                        'slideUp': {
+                            'from': { 'transform': 'translateY(20px)', 'opacity': '0' },
+                            'to': { 'transform': 'translateY(0)', 'opacity': '1' }
+                        },
+                        'gradientWave': {
+                            '0%': { 'background-position': '0% 50%' },
+                            '50%': { 'background-position': '100% 50%' },
+                            '100%': { 'background-position': '0% 50%' }
+                        },
+                        'fadeIn': {
+                            'from': { 'opacity': '0', 'transform': 'translateY(20px)' },
+                            'to': { 'opacity': '1', 'transform': 'translateY(0)' }
+                        },
+                        'spin': {
+                            '0%': { 'transform': 'rotate(0deg)' },
+                            '100%': { 'transform': 'rotate(360deg)' }
+                        },
+                        'shake': {
+                            '0%, 100%': { 'transform': 'translateX(0)' },
+                            '25%': { 'transform': 'translateX(-5px)' },
+                            '75%': { 'transform': 'translateX(5px)' }
+                        },
+                        'pulseIcon': {
+                            '0%': { 'transform': 'scale(1)', 'opacity': '1' },
+                            '50%': { 'transform': 'scale(1.1)', 'opacity': '0.7' },
+                            '100%': { 'transform': 'scale(1)', 'opacity': '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles/custom.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        /* Status Bar Styles */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-badge.current {
+            background-color: rgba(0, 32, 92, 0.1);
+            color: #00205C;
+            border: 1px solid rgba(0, 32, 92, 0.3);
+        }
+        
+        .status-badge.upcoming {
+            background-color: rgba(255, 182, 18, 0.1);
+            color: #d48806;
+            border: 1px solid rgba(255, 182, 18, 0.3);
+        }
+        
+        .status-badge.completed {
+            background-color: rgba(158, 158, 158, 0.1);
+            color: #666;
+            border: 1px solid rgba(158, 158, 158, 0.3);
+        }
+        
+        /* Custom Scrollbar */
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        
+        .content::-webkit-scrollbar-thumb {
+            background: #00205C;
+            border-radius: 3px;
+        }
+        
+        .content::-webkit-scrollbar-thumb:hover {
+            background: #001840;
+        }
+        
+        /* Loading Animation */
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #00205C;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        /* Swipe Hint */
+        .swipe-hint {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            opacity: 0.7;
+            animation: fadeInOut 3s ease-in-out infinite;
+        }
+        
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+        
+        /* Offline Indicator */
+        .offline-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #EF3340;
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .offline-indicator.show {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Offline Indicator -->
+    <div id="offline-indicator" class="offline-indicator">
+        ⚠️ You are currently offline. Some features may be limited.
+    </div>
+    
+    <div class="phone-container">
+        <div class="screen">
+            <!-- Login Screen -->
+            <div id="login-screen">
+                <div class="login-logo">📚</div>
+                <h1>Welcome to Mamelodi TVET College</h1>
+                <p>Enter your group number to view your schedule</p>
+                <input 
+                    type="text" 
+                    id="login-group-number" 
+                    placeholder="Enter Group Number (e.g., IT-23-3)"
+                    aria-label="Group Number"
+                    autocomplete="off"
+                >
+                <button id="login-button">
+                    <span class="button-text">View Schedule</span>
+                    <span class="spinner" style="display: none;"></span>
+                </button>
+                <div id="login-message"></div>
+                
+                <!-- Demo Info -->
+                <div class="demo-info mt-6 text-sm text-sa-white/80">
+                    <p>Demo groups: IT-23-3, CS-24-1, EN-22-2</p>
+                    <p class="text-xs mt-2">Works offline after first visit</p>
+                </div>
+                
+                <!-- Swipe Hint -->
+                <div class="swipe-hint">Swipe left/right to navigate days</div>
+            </div>
+            
+            <!-- Main Schedule Screen -->
+            <div id="schedule-screen" class="w-full h-full flex flex-col" style="display: none;">
+                <!-- Status Bar -->
+                <div class="status-bar">
+                    <div class="flex items-center gap-2">
+                        <span id="current-time-status">--:--</span>
+                        <span id="connection-status" class="text-xs">📶 Online</span>
+                    </div>
+                    <span>🔋 <span id="battery-level">100%</span></span>
+                </div>
+                
+                <!-- App Header -->
+                <div class="app-bar">
+                    <h1>Mamelodi TVET College</h1>
+                    <p id="current-day-display">Student Schedule</p>
+                    <button id="logout-button" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-sa-white text-sm">
+                        Logout
+                    </button>
+                </div>
+                
+                <!-- Refresh Indicator -->
+                <div class="notification" id="app-notification"></div>
+                
+                <!-- Main Content -->
+                <div class="content">
+                    <!-- Welcome Section -->
+                    <div class="welcome-section">
+                        <div class="welcome-text" id="greeting-text">Good morning! 👋</div>
+                        <div class="group-info" id="current-group-info">Student Group: --</div>
+                        <div class="text-sm text-primary mt-2" id="current-date"></div>
+                    </div>
+                    
+                    <!-- Day Selector -->
+                    <div class="day-selector" id="day-selector"></div>
+
+                    <!-- Classes Section -->
+                    <div class="section-title" id="section-title">Today's Classes</div>
+                    
+                    <!-- Classes Container -->
+                    <div id="classes-container">
+                        <!-- Classes will be dynamically inserted here -->
+                    </div>
+                    
+                    <!-- Loading State -->
+                    <div id="loading-state" class="hidden">
+                        <div class="flex flex-col items-center justify-center py-12">
+                            <div class="loading-spinner mb-4"></div>
+                            <p class="text-secondary">Loading schedule...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- No Classes Message -->
+                    <div class="no-classes" id="no-classes-message" style="display: none;">
+                        No classes scheduled for today.
+                    </div>
+                </div>
+                
+                <!-- Floating Action Buttons -->
+                <div class="fab-container">
+                    <button class="fab refresh-fab" id="refresh-fab" title="Refresh schedule">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 2v6h-6"></path>
+                            <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                            <path d="M3 22v-6h6"></path>
+                            <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                        </svg>
+                    </button>
+                    <button class="fab today-fab" id="today-fab" title="Go to today">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                            <circle cx="12" cy="14" r="2"></circle>
+                            <path d="M12 12v4"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Swipe Hint -->
+                <div class="swipe-hint">Swipe left/right to navigate days</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Profile Modal -->
+    <div id="teacher-profile-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <img class="modal-teacher-image" src="" alt="Teacher Photo" loading="lazy">
+            <h3 class="modal-teacher-name"></h3>
+            <p class="modal-teacher-subject"></p>
+            <p class="modal-teacher-bio"></p>
+            <div class="modal-contact-info">
+                <p>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail">
+                        <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                    <span id="modal-teacher-email"></span>
+                </p>
+                <p>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                    <span id="modal-teacher-phone"></span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Script -->
+    <script src="app.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered:', registration);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
